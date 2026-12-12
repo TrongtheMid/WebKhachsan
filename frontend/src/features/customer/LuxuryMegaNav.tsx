@@ -14,7 +14,7 @@ import type {
 } from '../../shared/types/rms';
 import { getHotelRooms } from './roomCatalog';
 
-export type MegaMenuKey = 'rooms' | 'offers' | 'dining' | 'experiences' | null;
+export type MegaMenuKey = 'rooms' | 'offers' | 'experiences' | null;
 
 interface LuxuryMegaNavProps {
   user: UserAccount;
@@ -32,7 +32,6 @@ interface LuxuryMegaNavProps {
     preset: 'direct_0fee' | 'holiday_30_4' | 'weekday_deal' | 'business_corp',
   ) => void;
   onSelectDestination: (location: string) => void;
-  onHighlightAmenity: (note: string) => void;
 }
 
 const OFFER_ITEMS: {
@@ -57,21 +56,6 @@ const OFFER_ITEMS: {
   },
 ];
 
-const DINING_ITEMS = [
-  {
-    label: 'Nhà hàng Indochine Dining',
-    note: 'Ẩm thực bản địa & quốc tế phục vụ từ 06:30 – 22:00 (bao gồm buffet sáng cho khách đặt phòng trực tiếp).',
-  },
-  {
-    label: 'Sunset Lounge & Cocktail Bar',
-    note: 'Không gian ngắm hoàng hôn cùng trà chiều và cocktail thủ công mỗi ngày từ 16:00 – 23:30.',
-  },
-  {
-    label: 'Spa trị liệu & Hồ bơi vô cực',
-    note: 'Tặng voucher giảm 20% liệu trình Spa cho khách đặt hạng phòng Deluxe & Suite.',
-  },
-];
-
 export function LuxuryMegaNav({
   user,
   activeHotel,
@@ -86,7 +70,6 @@ export function LuxuryMegaNav({
   onSelectRoomType,
   onApplyOfferPreset,
   onSelectDestination,
-  onHighlightAmenity,
 }: LuxuryMegaNavProps) {
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState<MegaMenuKey>(null);
@@ -244,23 +227,6 @@ export function LuxuryMegaNav({
 
             <button
               type="button"
-              onClick={() => toggleMenu('dining')}
-              className={`inline-flex items-center gap-1 border-b-2 py-1 text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase transition-colors xl:text-xs xl:tracking-[0.11em] ${
-                openMenu === 'dining'
-                  ? 'border-[#6A1D1D] text-[#6A1D1D]'
-                  : 'border-transparent text-[#3A2E27] hover:text-[#6A1D1D]'
-              }`}
-            >
-              <span>Ẩm thực &amp; Thư giãn</span>
-              {openMenu === 'dining' ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={() => toggleMenu('experiences')}
               className={`inline-flex items-center gap-1 border-b-2 py-1 text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase transition-colors xl:text-xs xl:tracking-[0.11em] ${
                 openMenu === 'experiences'
@@ -386,45 +352,6 @@ export function LuxuryMegaNav({
                           className="block w-full rounded-xl px-3 py-2 text-left font-display text-xl font-medium text-[#2A211C] transition-colors hover:bg-[#F2EAE0] hover:text-[#6A1D1D]"
                         >
                           {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {openMenu === 'dining' && (
-                <>
-                  <div className="border-[#E5DDD0] pr-6 md:col-span-5 md:border-r">
-                    <div className="text-[11px] font-semibold tracking-[0.18em] text-[#7B2828] uppercase">
-                      TINH HOA HƯƠNG VỊ &amp; THƯ GIÃN
-                    </div>
-                    <h3 className="font-display mt-2 text-3xl font-medium text-[#2A211C]">
-                      Ẩm thực &amp; Thư giãn
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#5E5248]">
-                      Trải nghiệm ẩm thực tinh tế và không gian nghỉ dưỡng thư thái xuyên suốt kỳ lưu trú của bạn.
-                    </p>
-                  </div>
-                  <div className="md:col-span-7 md:pl-4">
-                    <div className="text-[11px] font-semibold tracking-[0.18em] text-[#7D6D61] uppercase">
-                      KHÔNG GIAN DỊCH VỤ
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {DINING_ITEMS.map((item) => (
-                        <button
-                          key={item.label}
-                          type="button"
-                          onClick={() => {
-                            onHighlightAmenity(`${item.label}: ${item.note}`);
-                            setOpenMenu(null);
-                          }}
-                          className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#F2EAE0]"
-                        >
-                          <div className="font-display text-xl font-medium text-[#2A211C] hover:text-[#6A1D1D]">
-                            {item.label}
-                          </div>
-                          <div className="text-xs text-[#6E6257]">{item.note}</div>
                         </button>
                       ))}
                     </div>

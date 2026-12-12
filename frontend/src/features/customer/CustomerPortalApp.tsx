@@ -126,7 +126,6 @@ export function CustomerPortalApp({ user, onLogout }: CustomerPortalAppProps) {
           });
           navigate('/');
         }}
-        onHighlightAmenity={() => navigate(`/hotels/${fallbackHotelId}/rooms/${selectedRoomType}`)}
       />
 
       <main>
