@@ -3,6 +3,14 @@
 Ứng dụng web dịch vụ mô phỏng chuỗi vận hành thực tế trong khách sạn:
 **PMS (Dữ liệu phòng trống) → RMS (Littlewood / EMSR-b / Quy hoạch động + Định giá động) → Channel Manager (OTA & Website riêng)**.
 
+## Ảnh minh họa giao diện
+
+### Trang chủ & Tìm kiếm khách sạn
+![Trang chủ StayYield Hotels & Resorts](docs/images/home-page.jpg)
+
+### Trang chi tiết hạng phòng & Báo giá động VNĐ
+![Chi tiết hạng phòng](docs/images/room-detail.jpg)
+
 ## Cấu trúc dự án (Full-Stack Monorepo)
 
 ```text
