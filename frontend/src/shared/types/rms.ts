@@ -258,6 +258,80 @@ export interface AdminOverviewResponse {
   hotels: AdminHotelSummary[];
 }
 
+export interface ChatAction {
+  label: string;
+  path: string;
+  variant: 'primary' | 'secondary' | string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | string;
+  text: string;
+  timestamp: string;
+  actions: ChatAction[];
+  suggestions: string[];
+}
+
+export interface ChatConsultRequest {
+  message: string;
+  active_hotel_id?: string;
+  check_in: string;
+  check_out: string;
+  adults: number;
+  children: number;
+  rooms: number;
+  is_business_trip: boolean;
+}
+
+export interface ChatConsultResponse {
+  user_message: ChatMessage;
+  reply: ChatMessage;
+}
+
+export type ScenarioPresetId =
+  | 'slide8'
+  | 'slide5'
+  | 'scarce'
+  | 'last_minute_rush'
+  | 'group_block'
+  | 'low_season';
+
+export interface TestScenarioSegmentPreview {
+  segment_id: SegmentId;
+  short_name: string;
+  is_open: boolean;
+  multiplier: number;
+  dynamic_net_price: number;
+  booking_limit: number;
+}
+
+export interface TestScenarioItem {
+  id: ScenarioPresetId;
+  title: string;
+  badge: string;
+  category: 'normal' | 'peak' | 'critical' | 'low';
+  story: string;
+  expected_insight: string;
+  state: HotelState;
+  occupancy_pct: number;
+  open_segments_count: number;
+  closed_segments_count: number;
+  headline_multiplier: number;
+  shadow_price: number;
+  expected_future_revenue: number;
+  summary_command_1: string;
+  summary_command_2: string;
+  segments: TestScenarioSegmentPreview[];
+}
+
+export interface TestScenariosResponse {
+  dataset_id: string;
+  hotel_name: string;
+  currency: string;
+  scenarios: TestScenarioItem[];
+}
+
 export const POLICY_META: Record<
   PolicyId,
   { label: string; shortLabel: string; pricingMode: string; summary: string }

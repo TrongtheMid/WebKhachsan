@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -7,6 +7,7 @@ import {
   BookOpen,
   Cpu,
   Database,
+  FlaskConical,
   Globe2,
   Loader2,
   LogOut,
@@ -21,24 +22,38 @@ import type {
   HotelDatasetProfile,
   HotelState,
   RmsDecision,
+  ScenarioPresetId,
   SyncLogEntry,
   UserAccount,
 } from '../../shared/types/rms';
 import { formatMoney } from '../../shared/utils/format';
-import { DatasetManager } from '../datasets/DatasetManager';
-import { ModelGuide } from '../guide/ModelGuide';
-import { OperationsDashboard } from '../operations/OperationsDashboard';
-import { SimulationLab } from '../simulation/SimulationLab';
+
+const DatasetManager = lazy(() =>
+  import('../datasets/DatasetManager').then((m) => ({ default: m.DatasetManager })),
+);
+const ModelGuide = lazy(() =>
+  import('../guide/ModelGuide').then((m) => ({ default: m.ModelGuide })),
+);
+const OperationsDashboard = lazy(() =>
+  import('../operations/OperationsDashboard').then((m) => ({ default: m.OperationsDashboard })),
+);
+const SimulationLab = lazy(() =>
+  import('../simulation/SimulationLab').then((m) => ({ default: m.SimulationLab })),
+);
+const ScenarioGallery = lazy(() =>
+  import('./ScenarioGallery').then((m) => ({ default: m.ScenarioGallery })),
+);
 
 interface OwnerPortalAppProps {
   user: UserAccount;
   onLogout: () => void;
 }
 
-type OwnerTab = 'operations' | 'simulation' | 'datasets' | 'guide';
+type OwnerTab = 'operations' | 'scenarios' | 'simulation' | 'datasets' | 'guide';
 
 const TABS: { id: OwnerTab; label: string; icon: typeof Activity }[] = [
   { id: 'operations', label: 'Vận hành (PMS → RMS → CM)', icon: Activity },
+  { id: 'scenarios', label: 'Kịch bản Test', icon: FlaskConical },
   { id: 'simulation', label: 'Mô phỏng 5 Mô hình', icon: BarChart3 },
   { id: 'datasets', label: 'Dữ liệu & Import CSV', icon: Database },
   { id: 'guide', label: 'Mô hình & Khuyến nghị', icon: BookOpen },
@@ -131,9 +146,7 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
     }
   };
 
-  const handleApplyPreset = async (
-    preset: 'slide8' | 'slide5' | 'scarce' | 'low_season',
-  ) => {
+  const handleApplyPreset = async (preset: ScenarioPresetId) => {
     setIsSyncing(true);
     try {
       const res = await apiClient.applyPmsPreset(preset);
@@ -143,6 +156,11 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
     } finally {
       setIsSyncing(false);
     }
+  };
+
+  const handleApplyScenarioAndOpenOps = async (preset: ScenarioPresetId) => {
+    await handleApplyPreset(preset);
+    navigate('/owner/operations');
   };
 
   const handleAdvanceDay = async () => {
@@ -299,7 +317,15 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
           </div>
         )}
 
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="flex min-h-[40vh] items-center justify-center rounded-2xl border border-[#E7DFD5] bg-white">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#C89B63]" />
+              <span className="text-xs font-medium text-[#6E6257]">Đang tải module...</span>
+            </div>
+          }
+        >
+          <Routes>
           <Route
             path="/owner/operations"
             element={
@@ -318,6 +344,18 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
                 onReset={() => void handleReset()}
                 onSyncNow={() => void handleSyncNow()}
                 onGoToPortal={() => navigate('/owner/simulation')}
+                onOpenScenarios={() => navigate('/owner/scenarios')}
+              />
+            }
+          />
+          <Route
+            path="/owner/scenarios"
+            element={
+              <ScenarioGallery
+                activeProfile={activeProfile}
+                activeState={hotelState}
+                isApplying={isSyncing}
+                onApplyScenario={handleApplyScenarioAndOpenOps}
               />
             }
           />
@@ -349,6 +387,7 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
           />
           <Route path="*" element={<Navigate to="/owner/operations" replace />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );
