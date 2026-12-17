@@ -2,13 +2,10 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
-  ArrowRight,
   BarChart3,
   BookOpen,
-  Cpu,
   Database,
   FlaskConical,
-  Globe2,
   Loader2,
   LogOut,
   RefreshCw,
@@ -26,7 +23,6 @@ import type {
   SyncLogEntry,
   UserAccount,
 } from '../../shared/types/rms';
-import { formatMoney } from '../../shared/utils/format';
 
 const DatasetManager = lazy(() =>
   import('../datasets/DatasetManager').then((m) => ({ default: m.DatasetManager })),
@@ -231,15 +227,14 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
 
   const soldRooms = hotelState.total_rooms - hotelState.remaining_rooms;
   const occPct = Math.round((soldRooms / hotelState.total_rooms) * 100);
-  const lastSyncedAt = syncLogs[0]?.timestamp ?? '--:--:--';
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1714]">
       {/* Deep Espresso Luxury Executive Header */}
       <header className="sticky top-0 z-30 border-b border-[#2D251F] bg-[#181411] text-[#F4E6D4]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 py-3.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <StayYieldLogo />
               <span className="rounded-full bg-[#D9B07B] px-3 py-0.5 text-[11px] font-bold text-[#14110F]">
                 Bên Chủ khách sạn
@@ -250,25 +245,10 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs">
-                <span className="font-semibold text-[#E5D7C4]">
-                  PMS: {hotelState.remaining_rooms}/{hotelState.total_rooms} ({occPct}%)
-                </span>
-                <ArrowRight className="h-3 w-3 text-[#9A8B7A]" />
-                <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#D9B07B]">
-                  <Cpu className="h-3 w-3" />
-                  Δ={formatMoney(decision.shadow_price, activeProfile.currency, 0)} · ×{decision.headline_multiplier.toFixed(2)}
-                </span>
-                <ArrowRight className="h-3 w-3 text-[#9A8B7A]" />
-                <span className="inline-flex items-center gap-1 font-mono font-semibold text-emerald-300">
-                  {isSyncing ? (
-                    <RefreshCw className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Globe2 className="h-3 w-3" />
-                  )}
-                  {decision.open_segments_count}/5 mở · {lastSyncedAt}
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#E5D7C4]">
+                {isSyncing && <RefreshCw className="h-3 w-3 animate-spin text-[#D9B07B]" />}
+                Còn {hotelState.remaining_rooms} trống ({occPct}%) · {decision.open_segments_count}/5 nhóm mở
+              </span>
 
               <div className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#F4E6D4] sm:flex">
                 <User className="h-3.5 w-3.5 text-[#D9B07B]" />
@@ -345,6 +325,7 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
                 onSyncNow={() => void handleSyncNow()}
                 onGoToPortal={() => navigate('/owner/simulation')}
                 onOpenScenarios={() => navigate('/owner/scenarios')}
+                onOpenSeasonalGuide={() => navigate('/owner/guide')}
               />
             }
           />
@@ -375,16 +356,21 @@ export function OwnerPortalApp({ user, onLogout }: OwnerPortalAppProps) {
               />
             }
           />
-          <Route
-            path="/owner/guide"
-            element={
-              <ModelGuide
-                activeProfile={activeProfile}
-                hotelState={hotelState}
-                decision={decision}
-              />
-            }
-          />
+            <Route
+              path="/owner/guide"
+              element={
+                <ModelGuide
+                  activeProfile={activeProfile}
+                  hotelState={hotelState}
+                  decision={decision}
+                  isSyncing={isSyncing}
+                  onApplySeasonalConfig={async (patch) => {
+                    await handleUpdateState(patch);
+                    navigate('/owner/operations');
+                  }}
+                />
+              }
+            />
           <Route path="*" element={<Navigate to="/owner/operations" replace />} />
         </Routes>
         </Suspense>

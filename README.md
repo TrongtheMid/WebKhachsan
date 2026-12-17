@@ -21,6 +21,7 @@
    - Cô lập dữ liệu riêng theo đúng khách sạn mà chủ tài khoản sở hữu (`hotel_id`).
    - Vận hành chuỗi 3 bước **PMS → RMS → Channel Manager** theo thời gian thực.
    - **Kịch bản Test trực quan**: Biểu đồ cột & 6 thẻ kịch bản kinh doanh (*Chuẩn T-30*, *EMSR-b*, *Cao điểm Lễ 30/4*, *Sát giờ G T-3*, *Sốc MICE*, *Mùa thấp điểm*) để xem trước và nạp thử tức thì.
+   - **Gợi ý Mô hình theo Thời điểm 12 tháng**: Tự động khuyến nghị mô hình theo mùa vụ & dịp Lễ (tính trực tiếp từ CSV khi đủ ≥6 tháng dữ liệu, kèm chế độ ẩn/hiện chi tiết gọn gàng).
    - **Mô phỏng 5 Mô hình** (FCFS, Littlewood, EMSR-b, Quy hoạch động, QHĐ + Định giá động) & đường biên đánh đổi Doanh thu – Lấp đầy.
 3. **Bên Quản trị viên** (`/admin/overview`, `/admin/datasets`, `/admin/users`, `/admin/audit`):
    - Giám sát toàn bộ các khách sạn, quản lý upload/kích hoạt/xóa bộ CSV, danh sách tài khoản 3 bên và nhật ký đơn đặt phòng + đồng bộ Channel Manager.
@@ -43,14 +44,15 @@ hotel-rms-web/
 ├── backend/                          # FastAPI + NumPy / SciPy / Pandas
 │   ├── requirements.txt
 │   ├── tests/
-│   │   └── test_rms_and_api.py       # 11 pytest tests (RMS engine, CSV calibrator, RBAC & API)
+│   │   └── test_rms_and_api.py       # 14 pytest tests (RMS engine, CSV 12-month calibrator, RBAC & API)
 │   └── app/
 │       ├── core/                     # Cấu hình API, JWT-like HMAC token & phân quyền
 │       ├── domain/schemas.py         # Pydantic v2 schemas
 │       ├── repositories/store.py     # Trạng thái PMS/RMS, kịch bản test & cô lập chủ khách sạn
 │       ├── services/
-│       │   ├── dataset_calibrator.py # Đọc & hiệu chỉnh CSV khách sạn ngoài
+│       │   ├── dataset_calibrator.py # Đọc & hiệu chỉnh CSV khách sạn ngoài (hỗ trợ thống kê 12 tháng)
 │       │   ├── rms_engine.py         # Littlewood, EMSR-b, QHĐ (DP), Định giá động
+│       │   ├── seasonal_advisor.py   # Gợi ý mô hình tự động theo 12 tháng & dịp Lễ
 │       │   └── simulator.py          # Monte Carlo 300 đêm & đường biên Slide 11
 │       ├── api/                      # auth, admin, datasets, pms, rms, bookings, channel_manager, simulations, chat
 │       └── main.py                   # Entrypoint FastAPI

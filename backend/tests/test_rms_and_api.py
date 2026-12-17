@@ -123,8 +123,10 @@ def test_calibrate_real_public_csv():
         currency="EUR",
         ota_commission=0.18,
     )
-    assert profile.total_rows == 5000
+    assert profile.total_rows == 6000
     assert profile.valid_bookings > 2000
+    assert profile.months_covered == 12
+    assert len(profile.monthly_demand_index) == 12
 
 
 def test_health_endpoint():
@@ -233,3 +235,58 @@ def test_customer_booking_and_cancel_restores_inventory():
 
     after_cancel = client.get("/api/v1/datasets/danang_beach_resort/public-offers", headers=headers).json()["remaining_rooms"]
     assert after_cancel == before_rooms
+
+
+def test_seasonal_advisor_12_months_and_holiday_boost():
+    tok = _login("danang@stayyield.vn")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    res_hol = client.get("/api/v1/rms/seasonal-advisor?target_date=2026-04-30", headers=headers)
+    assert res_hol.status_code == 200
+    body_hol = res_hol.json()
+    assert len(body_hol["months"]) == 12
+    assert body_hol["recommendation"]["holiday_note"] is not None
+    assert body_hol["recommendation"]["recommended_policy"] == "dp_pricing"
+
+    res_low = client.get("/api/v1/rms/seasonal-advisor?month=10", headers=headers)
+    assert res_low.status_code == 200
+    body_low = res_low.json()
+    assert body_low["recommendation"]["season_tier"] == "low"
+    assert body_low["recommendation"]["recommended_policy"] == "fcfs"
+
+
+def test_seasonal_advisor_respects_hotel_location():
+    tok_dn = _login("danang@stayyield.vn")
+    tok_lis = _login("chukhachsan@stayyield.vn")
+
+    res_dn = client.get("/api/v1/rms/seasonal-advisor?month=1", headers={"Authorization": f"Bearer {tok_dn}"})
+    res_lis = client.get("/api/v1/rms/seasonal-advisor?month=1", headers={"Authorization": f"Bearer {tok_lis}"})
+    assert res_dn.status_code == 200
+    assert res_lis.status_code == 200
+
+    assert res_dn.json()["seasonality_profile_label"] != res_lis.json()["seasonality_profile_label"]
+    assert res_lis.json()["recommendation"]["recommended_policy"] == "fcfs"
+
+
+def test_seasonal_advisor_uses_empirical_csv_when_12_months_present():
+    from app.services.seasonal_advisor import build_seasonal_advisor
+
+    city_path = BACKEND_DIR.parent / "demo_csv" / "lisbon_city_hotel_real.csv"
+    if not city_path.exists():
+        pytest.skip("demo_csv/lisbon_city_hotel_real.csv not present")
+
+    profile = calibrate_csv_bytes(
+        city_path.read_bytes(),
+        dataset_id="lisbon_12m",
+        name="Lisbon Real 12M",
+        location="Lisbon, Bồ Đào Nha",
+        capacity=225,
+        currency="EUR",
+        ota_commission=0.15,
+    )
+    advisor = build_seasonal_advisor(profile, month=8)
+    assert advisor["data_source"] == "empirical_csv"
+    assert advisor["months_covered"] == 12
+    assert all(m["bookings_count"] is not None and m["bookings_count"] > 0 for m in advisor["months"])
+
+

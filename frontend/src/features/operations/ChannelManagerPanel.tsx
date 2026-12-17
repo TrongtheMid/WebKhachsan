@@ -35,15 +35,12 @@ export function ChannelManagerPanel({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900">
-                3. Channel Manager · Đồng bộ lên các kênh OTA &amp; Website
+                3. Kênh bán (Channel Manager)
               </h2>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                {openCount}/{channels.length} kênh đang mở bán
+                {openCount}/{channels.length} kênh đang bán
               </span>
             </div>
-            <p className="text-xs text-slate-500">
-              Giá bán lẻ và lệnh đóng/mở từ RMS được đẩy tự động tới tất cả các kênh trong vài giây
-            </p>
           </div>
         </div>
 
@@ -112,7 +109,7 @@ export function ChannelManagerPanel({
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] text-slate-500">Hạn ngạch · Hệ số</span>
+                  <span className="text-[11px] text-slate-500">Tối đa · Hệ số</span>
                   <div className="mt-0.5 flex items-center justify-end gap-1.5 font-mono text-xs font-semibold whitespace-nowrap">
                     {isOpen ? (
                       <>

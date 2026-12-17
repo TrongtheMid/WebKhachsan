@@ -60,8 +60,8 @@ export function PmsPanel({
             <Database className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">1. PMS · Kho phòng thực tế</h2>
-            <p className="text-xs text-slate-500">Điều chỉnh số phòng &amp; ngày để thử nghiệm</p>
+            <h2 className="text-sm font-bold text-slate-900">1. Kho phòng (PMS)</h2>
+            <p className="text-xs text-slate-500">Điều chỉnh phòng trống &amp; ngày nhận</p>
           </div>
         </div>
         <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-sky-700">
@@ -101,12 +101,12 @@ export function PmsPanel({
         </div>
         <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
           <span>Đã bán: {soldRooms} phòng</span>
-          <span>Còn {hotelState.days_left} ngày (T-{hotelState.days_left})</span>
+          <span>Còn {hotelState.days_left} ngày</span>
         </div>
       </div>
 
       {/* 2 Core Intuitive Sliders */}
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <div>
           <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-800">
             <span>Phòng còn trống</span>
@@ -122,16 +122,13 @@ export function PmsPanel({
             onChange={(e) => onUpdateState({ remaining_rooms: Number(e.target.value) })}
             className="w-full accent-indigo-600"
           />
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            Kéo giảm xuống &lt;30 phòng để thấy RMS tự khóa kênh giá rẻ &amp; tăng giá.
-          </p>
         </div>
 
         <div>
           <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-800">
             <span>Số ngày còn lại đến {hotelState.target_date}</span>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-slate-800">
-              Còn {hotelState.days_left} ngày
+              {hotelState.days_left} ngày
             </span>
           </div>
           <input
@@ -142,9 +139,6 @@ export function PmsPanel({
             onChange={(e) => onUpdateState({ days_left: Number(e.target.value) })}
             className="w-full accent-indigo-600"
           />
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            Càng sát ngày nhận phòng, hệ thống càng giữ phòng cho khách trả giá cao.
-          </p>
         </div>
       </div>
 
@@ -152,7 +146,7 @@ export function PmsPanel({
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5">
         <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-800">
           <Sliders className="h-3.5 w-3.5 text-indigo-600" />
-          Thuật toán RMS đang chạy
+          Mô hình RMS đang chạy
         </label>
         <select
           value={hotelState.active_policy}
@@ -165,19 +159,16 @@ export function PmsPanel({
             </option>
           ))}
         </select>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-          {POLICY_META[hotelState.active_policy].summary}
-        </p>
       </div>
 
-      {/* Collapsible Advanced Math Controls */}
+      {/* Collapsible Explanation + Advanced Math Controls */}
       <div className="rounded-xl border border-slate-200 bg-slate-50/60">
         <button
           type="button"
           onClick={() => setShowAdvanced((v) => !v)}
           className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:text-indigo-700"
         >
-          <span>Tham số nâng cao (Nhu cầu, Độ co giãn, Mục tiêu)</span>
+          <span>{showAdvanced ? 'Ẩn giải thích & tham số nâng cao' : 'Hiện giải thích & tham số nâng cao'}</span>
           {showAdvanced ? (
             <ChevronUp className="h-4 w-4 text-slate-400" />
           ) : (
@@ -187,6 +178,10 @@ export function PmsPanel({
 
         {showAdvanced && (
           <div className="space-y-3 border-t border-slate-200 px-3.5 pb-3.5 pt-3">
+            <p className="rounded-lg bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-600 ring-1 ring-slate-200/70">
+              <strong>Cách mô hình hoạt động:</strong> {POLICY_META[hotelState.active_policy].summary}
+            </p>
+
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="mb-1 flex justify-between text-xs font-medium text-slate-700">

@@ -332,6 +332,67 @@ export interface TestScenariosResponse {
   scenarios: TestScenarioItem[];
 }
 
+export type SeasonTier = 'low' | 'shoulder' | 'peak' | 'super_peak';
+
+export interface SeasonalMonthSummary {
+  month: number;
+  month_label: string;
+  note: string;
+  bookings_count?: number | null;
+  season_tier: SeasonTier;
+  season_label: string;
+  recommended_policy: PolicyId;
+  recommended_policy_label: string;
+  secondary_policy: PolicyId;
+  secondary_policy_label: string;
+  expected_lift_range: string;
+  headline_reason: string;
+  demand_scale: number;
+  expected_occupancy_pct: number;
+}
+
+export interface SeasonalRecommendationDetail {
+  month: number;
+  target_date: string;
+  holiday_note: string | null;
+  seasonal_note: string;
+  season_tier: SeasonTier;
+  season_label: string;
+  recommended_policy: PolicyId;
+  recommended_policy_label: string;
+  secondary_policy: PolicyId;
+  secondary_policy_label: string;
+  expected_lift_range: string;
+  headline_reason: string;
+  demand_scale: number;
+  expected_occupancy_pct: number;
+  suggested_remaining_rooms: number;
+  suggested_days_left: number;
+  suggested_demand_scale: number;
+  suggested_occupancy_bias: number;
+  preview_multiplier: number;
+  preview_shadow_price: number;
+  preview_open_segments: number;
+  preview_expected_revenue: number;
+  reasons: string[];
+  action_checklist: string[];
+}
+
+export interface SeasonalAdvisorResponse {
+  dataset_id: string;
+  hotel_name: string;
+  location: string;
+  currency: string;
+  seasonality_profile_label: string;
+  data_source: 'empirical_csv' | 'regional_reference';
+  data_source_label: string;
+  months_covered: number;
+  selected_month: number;
+  selected_date: string;
+  months: SeasonalMonthSummary[];
+  recommendation: SeasonalRecommendationDetail;
+}
+
 export const POLICY_META: Record<
   PolicyId,
   { label: string; shortLabel: string; pricingMode: string; summary: string }

@@ -11,6 +11,7 @@ import type {
   PublicHotelOfferResponse,
   RmsDecision,
   ScenarioPresetId,
+  SeasonalAdvisorResponse,
   SimulationRequest,
   SimulationResponse,
   SyncLogEntry,
@@ -168,6 +169,17 @@ export const apiClient = {
 
   getPmsScenarios(): Promise<TestScenariosResponse> {
     return request('/pms/scenarios');
+  },
+
+  getSeasonalAdvisor(params?: {
+    month?: number;
+    target_date?: string;
+  }): Promise<SeasonalAdvisorResponse> {
+    const qs = new URLSearchParams();
+    if (params?.month) qs.set('month', String(params.month));
+    if (params?.target_date) qs.set('target_date', params.target_date);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/rms/seasonal-advisor${suffix}`);
   },
 
   advanceDay(): Promise<{ state: HotelState; decision: RmsDecision }> {
